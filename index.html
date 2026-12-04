@@ -527,7 +527,7 @@ const BD_ITEMS=BUDDY.items;
     <div class="blk-h"><h2>Buddy Checklist : 7 วันแรกก่อนเข้ารับการอบรม</h2></div>
     <p class="hint" style="margin:0 0 12px">ใช้สำหรับแนะนำ สาธิต สังเกต และฝึกภายใต้การดูแลของ Buddy — ไม่ใช่ Final Sign-off แทน Manager/OJT Evaluation • ข้อมูลบันทึกอัตโนมัติในเครื่องนี้ กลับมากรอกต่อได้ทุกวัน แล้วกดส่งเมื่อครบ Day 7</p>
     <div class="grid2">
-      ${fld("bd_learnerId","รหัสพนักงานผู้เรียน (8 หลัก)").replace('class="req"','')}${fld("bd_name","ชื่อ-นามสกุล ผู้เรียน (ภาษาไทย ไม่ต้องมีคำนำหน้า)")}
+      ${fld("bd_learnerId","รหัสพนักงานผู้เรียน (8 หลัก) <span class='hint'>หากยังไม่ได้รหัส ให้ใส่ TBC</span>").replace('class="req"','')}${fld("bd_name","ชื่อ-นามสกุล ผู้เรียน (ภาษาไทย ไม่ต้องมีคำนำหน้า)")}
       ${fld("bd_start","วันเริ่มเรียน","date")}
       <label class="field"><span class="req">Area</span><select id="bd_area"><option value="">เลือก Area</option>${areaOpts}</select></label>
       <label class="field"><span class="req">Shop Code / Shop Name</span><select id="bd_shop" disabled><option value="">เลือก Area ก่อน</option></select></label>
@@ -587,9 +587,10 @@ const BD_ITEMS=BUDDY.items;
   </div>
   <div id="bd_clearAsk" class="actions" hidden><span class="msg">ล้างข้อมูล Buddy Checklist ที่กรอกไว้ทั้งหมด?</span><button type="button" class="danger" id="bd_clearYes">ล้าง</button><button type="button" id="bd_clearNo">ยกเลิก</button></div>`;
   $("#bdForm").innerHTML=h;
-  ["bd_learnerId","bd_buddyId","bd_supId",...[1,2,3,4,5,6,7].map(n=>`bdd_${n}_bid`)].forEach(id=>{const el=$("#"+id);
+  ["bd_buddyId","bd_supId",...[1,2,3,4,5,6,7].map(n=>`bdd_${n}_bid`)].forEach(id=>{const el=$("#"+id);
     el.setAttribute("inputmode","numeric");el.placeholder="ตัวเลข 8 หลัก";
     el.addEventListener("input",()=>{const v=el.value.replace(/\D/g,"").slice(0,8);if(v!==el.value)el.value=v})});
+    {const el=document.getElementById("bd_learnerId");if(el){el.setAttribute("inputmode","text");el.setAttribute("placeholder","ตัวเลข 8 หลัก หรือ TBC");el.addEventListener("input",()=>{let v=el.value.toUpperCase().replace(/\s/g,"");v=/^\d*$/.test(v)?v.slice(0,8):v.replace(/[^A-Z]/g,"").slice(0,3);if(el.value!==v)el.value=v;});}}
   [["bd_name","เช่น สมชาย ใจดี"],["bd_buddy","เช่น สมศักดิ์ ตั้งใจ"],["bd_sup","เช่น สมหญิง รักงาน"],["bd_mgr","เช่น สมหญิง รักงาน"]].forEach(([id,p])=>$("#"+id).placeholder=p);
 })();
 function bdFillShops(area,code){
@@ -646,7 +647,7 @@ function bdValidate(d){
   const miss=[];
   document.querySelectorAll("#bdForm .missing").forEach(e=>e.classList.remove("missing"));
   const need=(ok,label,id)=>{if(!ok){miss.push(label);const el=document.getElementById(id);(el.closest(".field")||el).classList.add("missing")}};
-  if(d.learnerId&&!ID8(d.learnerId))need(false,"รหัสพนักงานผู้เรียน ต้องเป็นตัวเลข 8 หลัก","bd_learnerId");need(d.name,"ชื่อ-นามสกุล ผู้เรียน","bd_name");if(d.name&&nameErr(d.name))need(false,"ชื่อผู้เรียน: "+nameErr(d.name),"bd_name");need(d.startDate,"วันเริ่มเรียน","bd_start");
+  if(d.learnerId&&!ID8(d.learnerId)&&String(d.learnerId).toUpperCase()!=="TBC")need(false,"รหัสพนักงานผู้เรียน ต้องเป็นตัวเลข 8 หลัก หรือ TBC","bd_learnerId");need(d.name,"ชื่อ-นามสกุล ผู้เรียน","bd_name");if(d.name&&nameErr(d.name))need(false,"ชื่อผู้เรียน: "+nameErr(d.name),"bd_name");need(d.startDate,"วันเริ่มเรียน","bd_start");
   need(d.area,"Area","bd_area");need(d.shopCode,"Shop Code / Shop Name","bd_shop");
   need(ID8(d.buddyId),"รหัสพนักงานผู้สอน (8 หลัก)","bd_buddyId");need(d.buddy,"ชื่อ-นามสกุล Buddy","bd_buddy");if(d.buddy&&nameErr(d.buddy))need(false,"ชื่อ Buddy: "+nameErr(d.buddy),"bd_buddy");need(ID8(d.supId),"รหัสพนักงานหัวหน้างาน (8 หลัก)","bd_supId");need(d.sup,"ชื่อ-นามสกุล หัวหน้างาน","bd_sup");if(d.sup&&nameErr(d.sup))need(false,"ชื่อหัวหน้างาน: "+nameErr(d.sup),"bd_sup");
   for(let n=1;n<=7;n++){const x=d.days[n];need(x.date,`วันที่ Day ${n}`,`bdd_${n}_date`);need(ID8(x.buddyId),`รหัสพนักงานผู้สอน Day ${n} (8 หลัก)`,`bdd_${n}_bid`);need(x.buddy,`ชื่อ-นามสกุล Buddy Day ${n}`,`bdd_${n}_bname`);if(x.buddy&&nameErr(x.buddy))need(false,`ชื่อ Buddy Day ${n}: ${nameErr(x.buddy)}`,`bdd_${n}_bname`)}
