@@ -527,7 +527,7 @@ const BD_ITEMS=BUDDY.items;
     <div class="blk-h"><h2>Buddy Checklist : 7 วันแรกก่อนเข้ารับการอบรม</h2></div>
     <p class="hint" style="margin:0 0 12px">ใช้สำหรับแนะนำ สาธิต สังเกต และฝึกภายใต้การดูแลของ Buddy — ไม่ใช่ Final Sign-off แทน Manager/OJT Evaluation • ข้อมูลบันทึกอัตโนมัติในเครื่องนี้ กลับมากรอกต่อได้ทุกวัน แล้วกดส่งเมื่อครบ Day 7</p>
     <div class="grid2">
-      ${fld("bd_learnerId","รหัสพนักงานผู้เรียน (8 หลัก)")}${fld("bd_name","ชื่อ-นามสกุล ผู้เรียน (ภาษาไทย ไม่ต้องมีคำนำหน้า)")}
+      ${fld("bd_learnerId","รหัสพนักงานผู้เรียน (8 หลัก)").replace('class="req"','')}${fld("bd_name","ชื่อ-นามสกุล ผู้เรียน (ภาษาไทย ไม่ต้องมีคำนำหน้า)")}
       ${fld("bd_start","วันเริ่มเรียน","date")}
       <label class="field"><span class="req">Area</span><select id="bd_area"><option value="">เลือก Area</option>${areaOpts}</select></label>
       <label class="field"><span class="req">Shop Code / Shop Name</span><select id="bd_shop" disabled><option value="">เลือก Area ก่อน</option></select></label>
@@ -646,7 +646,7 @@ function bdValidate(d){
   const miss=[];
   document.querySelectorAll("#bdForm .missing").forEach(e=>e.classList.remove("missing"));
   const need=(ok,label,id)=>{if(!ok){miss.push(label);const el=document.getElementById(id);(el.closest(".field")||el).classList.add("missing")}};
-  need(ID8(d.learnerId),d.learnerId?"รหัสพนักงานผู้เรียน ต้องเป็นตัวเลข 8 หลัก":"รหัสพนักงานผู้เรียน (8 หลัก)","bd_learnerId");need(d.name,"ชื่อ-นามสกุล ผู้เรียน","bd_name");if(d.name&&nameErr(d.name))need(false,"ชื่อผู้เรียน: "+nameErr(d.name),"bd_name");need(d.startDate,"วันเริ่มเรียน","bd_start");
+  if(d.learnerId&&!ID8(d.learnerId))need(false,"รหัสพนักงานผู้เรียน ต้องเป็นตัวเลข 8 หลัก","bd_learnerId");need(d.name,"ชื่อ-นามสกุล ผู้เรียน","bd_name");if(d.name&&nameErr(d.name))need(false,"ชื่อผู้เรียน: "+nameErr(d.name),"bd_name");need(d.startDate,"วันเริ่มเรียน","bd_start");
   need(d.area,"Area","bd_area");need(d.shopCode,"Shop Code / Shop Name","bd_shop");
   need(ID8(d.buddyId),"รหัสพนักงานผู้สอน (8 หลัก)","bd_buddyId");need(d.buddy,"ชื่อ-นามสกุล Buddy","bd_buddy");if(d.buddy&&nameErr(d.buddy))need(false,"ชื่อ Buddy: "+nameErr(d.buddy),"bd_buddy");need(ID8(d.supId),"รหัสพนักงานหัวหน้างาน (8 หลัก)","bd_supId");need(d.sup,"ชื่อ-นามสกุล หัวหน้างาน","bd_sup");if(d.sup&&nameErr(d.sup))need(false,"ชื่อหัวหน้างาน: "+nameErr(d.sup),"bd_sup");
   for(let n=1;n<=7;n++){const x=d.days[n];need(x.date,`วันที่ Day ${n}`,`bdd_${n}_date`);need(ID8(x.buddyId),`รหัสพนักงานผู้สอน Day ${n} (8 หลัก)`,`bdd_${n}_bid`);need(x.buddy,`ชื่อ-นามสกุล Buddy Day ${n}`,`bdd_${n}_bname`);if(x.buddy&&nameErr(x.buddy))need(false,`ชื่อ Buddy Day ${n}: ${nameErr(x.buddy)}`,`bdd_${n}_bname`)}
